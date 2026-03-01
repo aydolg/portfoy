@@ -48,6 +48,8 @@ h2{ margin:14px 16px 6px; font-size:11px; text-transform: uppercase; letter-spac
 .controls{ display:flex; gap:8px; align-items:center; padding: 10px; flex-wrap: wrap; }
 .select{ background: var(--card); border:1px solid var(--line); color:var(--text); border-radius:8px; padding: 8px; font-size:12px; height: 38px;}
 #search{ flex: 1; padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: #fff; height: 38px;}
+#refresh-btn{ background: var(--accent); border: none; color: #fff; border-radius: 8px; padding: 0 12px; height: 38px; font-weight: 700; cursor: pointer; }
+#refresh-meta{ padding: 0 10px 10px; font-size: 11px; color: var(--muted); }
 #loader{ position: fixed; inset:0; background:var(--bg); z-index:999; display:flex; justify-content:center; align-items:center; font-weight:bold; color:var(--accent); }
 
 /* Modal */
@@ -83,8 +85,10 @@ h2{ margin:14px 16px 6px; font-size:11px; text-transform: uppercase; letter-spac
         <option value="30">30 dk</option>
         <option value="60">60 dk</option>
     </select>
+    <button id="refresh-btn" type="button">Veriyi Yenile</button>
     <input type="text" id="search" placeholder="Ürün ara..." />
   </div>
+  <div id="refresh-meta">Son güncelleme: Veri bekleniyor...</div>
   <div id="detail-list" style="padding: 0 10px;"></div>
 </div>
 
@@ -106,6 +110,7 @@ const formatPrice = v => parseFloat(v).toLocaleString('tr-TR', {minimumFractionD
 
 async function init() {
   try {
+    document.getElementById("loader").style.display = "flex";
     const res = await fetch(`${CSV_URL}&cb=${Date.now()}`);
     const text = await res.text();
     const p = Papa.parse(text.trim(), { header: true });
@@ -122,10 +127,15 @@ async function init() {
       altiAylik: toNumber(r.altiAylik),
       birYillik: toNumber(r.birYillik)
     })).filter(i => i.urun && i.toplamYatirim > 0);
-    
+
     document.getElementById("loader").style.display = "none";
+    document.getElementById("refresh-meta").textContent = `Son güncelleme: ${new Date().toLocaleString('tr-TR')}`;
     renderAll();
-  } catch(e) { console.error(e); }
+  } catch(e) {
+    console.error(e);
+    document.getElementById("loader").style.display = "none";
+    document.getElementById("refresh-meta").textContent = "Son güncelleme: Hata oluştu, lütfen tekrar deneyin.";
+  }
 }
 
 function getAlertMsg(item) {
@@ -293,6 +303,7 @@ document.getElementById("search").oninput = (e) => {
   const v = e.target.value.toLowerCase();
   document.querySelectorAll(".detail-item").forEach(el => el.style.display = el.innerText.toLowerCase().includes(v) ? "grid" : "none");
 };
+document.getElementById("refresh-btn").onclick = () => init();
 
 init();
 </script>
