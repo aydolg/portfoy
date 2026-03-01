@@ -19,8 +19,8 @@ body{
 h2{ margin:14px 16px 6px; font-size:11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
 
 /* Ticker - Mobil Görünürlüğü Sağlandı */
-.ticker-wrap{ 
-  width:100%; overflow:hidden; background:#1a2234; border-bottom:2px solid var(--line); padding:12px 0; 
+.ticker-wrap{
+  width:100%; overflow:hidden; background:#1a2234; border-bottom:2px solid var(--line); padding:12px 0;
   display:flex; position: relative; z-index: 10;
 }
 .ticker{ display:flex; white-space:nowrap; animation: ticker-move 40s linear infinite; }
@@ -48,8 +48,6 @@ h2{ margin:14px 16px 6px; font-size:11px; text-transform: uppercase; letter-spac
 .controls{ display:flex; gap:8px; align-items:center; padding: 10px; flex-wrap: wrap; }
 .select{ background: var(--card); border:1px solid var(--line); color:var(--text); border-radius:8px; padding: 8px; font-size:12px; height: 38px;}
 #search{ flex: 1; padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: #fff; height: 38px;}
-#refresh-btn{ background: var(--accent); border: none; color: #fff; border-radius: 8px; padding: 0 12px; height: 38px; font-weight: 700; cursor: pointer; }
-#refresh-meta{ padding: 0 10px 10px; font-size: 11px; color: var(--muted); }
 #loader{ position: fixed; inset:0; background:var(--bg); z-index:999; display:flex; justify-content:center; align-items:center; font-weight:bold; color:var(--accent); }
 
 /* Modal */
@@ -85,10 +83,12 @@ h2{ margin:14px 16px 6px; font-size:11px; text-transform: uppercase; letter-spac
         <option value="30">30 dk</option>
         <option value="60">60 dk</option>
     </select>
-    <button id="refresh-btn" type="button">Veriyi Yenile</button>
+    <select id="page-select" class="select">
+      <option value="index.html" selected>Portföy Sayfası</option>
+      <option value="rapor.html">Rapor Sayfası</option>
+    </select>
     <input type="text" id="search" placeholder="Ürün ara..." />
   </div>
-  <div id="refresh-meta">Son güncelleme: Veri bekleniyor...</div>
   <div id="detail-list" style="padding: 0 10px;"></div>
 </div>
 
@@ -110,7 +110,6 @@ const formatPrice = v => parseFloat(v).toLocaleString('tr-TR', {minimumFractionD
 
 async function init() {
   try {
-    document.getElementById("loader").style.display = "flex";
     const res = await fetch(`${CSV_URL}&cb=${Date.now()}`);
     const text = await res.text();
     const p = Papa.parse(text.trim(), { header: true });
@@ -129,13 +128,8 @@ async function init() {
     })).filter(i => i.urun && i.toplamYatirim > 0);
 
     document.getElementById("loader").style.display = "none";
-    document.getElementById("refresh-meta").textContent = `Son güncelleme: ${new Date().toLocaleString('tr-TR')}`;
     renderAll();
-  } catch(e) {
-    console.error(e);
-    document.getElementById("loader").style.display = "none";
-    document.getElementById("refresh-meta").textContent = "Son güncelleme: Hata oluştu, lütfen tekrar deneyin.";
-  }
+  } catch(e) { console.error(e); }
 }
 
 function getAlertMsg(item) {
@@ -167,7 +161,7 @@ function renderAll() {
 
   // Gruplar
   const turlar = [...new Set(DATA.map(i => i.tur))];
-  document.getElementById("types").innerHTML = `<div class="card ${ACTIVE_PILL==='ALL'?'active':''}" onclick="setActivePill('ALL')"><div class="small">GENEL</div></div>` + 
+  document.getElementById("types").innerHTML = `<div class="card ${ACTIVE_PILL==='ALL'?'active':''}" onclick="setActivePill('ALL')"><div class="small">GENEL</div></div>` +
     turlar.map(t => `<div class="card ${ACTIVE_PILL===t?'active':''}" onclick="setActivePill('${t}')"><div class="small">${t}</div></div>`).join("") +
     `<div class="card ${ACTIVE_PILL==='ALERTS'?'active':''}" onclick="setActivePill('ALERTS')"><div class="small">UYARILAR (${triggeredCount})</div></div>`;
 
@@ -235,7 +229,7 @@ function openDetail(name) {
         <h3 style="margin:0">${item.urun} Analizi</h3>
         <button onclick="document.getElementById('modal').classList.remove('show')" style="background:none; border:none; color:#fff; cursor:pointer; font-size:20px">✕</button>
       </div>
-      
+
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px">
         <div class="card"><div class="small">Varlık Türü</div><div class="big">${item.tur}</div></div>
         <div class="card"><div class="small">Portföy Payı</div><div class="big">%${((item.guncelDeger/totalG)*100).toFixed(2)}</div></div>
@@ -303,7 +297,7 @@ document.getElementById("search").oninput = (e) => {
   const v = e.target.value.toLowerCase();
   document.querySelectorAll(".detail-item").forEach(el => el.style.display = el.innerText.toLowerCase().includes(v) ? "grid" : "none");
 };
-document.getElementById("refresh-btn").onclick = () => init();
+document.getElementById("page-select").onchange = (e) => { if (e.target.value) window.location.href = e.target.value; };
 
 init();
 </script>
