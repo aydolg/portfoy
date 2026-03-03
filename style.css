@@ -27,6 +27,36 @@ body {
   padding: 0 16px;
 }
 
+.page-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  border: 1px solid var(--accent);
+  color: #fff;
+  background: var(--accent);
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.nav-btn.secondary {
+  background: #e2e8f0;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.nav-btn:hover {
+  filter: brightness(0.96);
+}
+
 h1 {
   margin: 0;
   font-size: clamp(1.5rem, 2.8vw, 2rem);
